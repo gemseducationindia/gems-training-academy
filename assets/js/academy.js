@@ -49,7 +49,7 @@
       </section>
       <a class="big jcard" href="#/journey"><span class="ic">🎬</span><b>Lead Journey Video</b><span>One family from Visit Scheduled to Enrolled in about 7 minutes, explained slowly in full sentences and recorded on the CRM: fees, approval, application, commitment email, payments. Then the flow to remember.</span><em>Watch first →</em></a>
       <div class="cards3">
-        <a class="big" href="#/handbook"><span class="ic">📘</span><b>Admin handbook</b><span>For the Exotel and CRM owner. Add counsellors, groups, flows and numbers; telephony setup; sales flow; fixing common problems.</span><em>${done} of ${total} topics read →</em></a>
+        <a class="big" href="#/handbook"><span class="ic">📘</span><b>Admin handbook</b><span>For the Exotel and CRM owner. Add counsellors, groups, flows and numbers; create CRM users and their telephony agent; sales flow; fixing common problems.</span><em>${done} of ${total} topics read →</em></a>
         <a class="big" href="#/train"><span class="ic">🖥️</span><b>Train a counsellor</b><span>Share your screen and walk a counsellor through every step: filters, quick views, calls, intent, lead details, statuses, visits, application and fees.</span><em>${MODULES.length} modules →</em></a>
         <a class="big" href="#/quizzes"><span class="ic">✅</span><b>Quizzes</b><span>Check what you know. Admin quizzes for the platform owner, module quizzes and a final mix for counsellors.</span><em>Pass mark ${CFG.PASS_MARK}% →</em></a>
       </div>
@@ -115,6 +115,7 @@
         row("2. After Visit Done: fees and discount (Data tab)", ["Enter fees", "Enter discount amount", "Enter discount reason", "Discount approval request goes out", "Approved"], "fee") +
         `<div class="startapp">3. In parallel: Start Application ↓ (update statuses by hand until the ERP link is live)</div>` + row("Application", STAGES.application, "appl");
     }
+    if (kind === "rolestable") return table(["Who", "Roles to tick", "Takes new enquiries", "Campus permission"], A.ROLES_TABLE);
     if (kind === "statustable") return table(["Status", "Stage", "What it means"], A.STATUS_TABLE);
     if (kind === "viewstable") return table(["Quick view", "What it shows", "When to use"], A.VIEWS_TABLE);
     if (kind === "faq") return `<div class="faq">${A.FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>`;

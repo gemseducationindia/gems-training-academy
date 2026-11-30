@@ -20,7 +20,7 @@
           intro: "You are the single point of contact for Exotel and the CRM for every school counsellor.",
           steps: [
             "<b>Exotel:</b> you manage all counsellor accounts, groups, flows and numbers.",
-            "<b>CRM:</b> you train counsellors, answer their questions and set up CRM telephony for new counsellors (first few times with Dr Jay on the call). Other CRM settings and data: only with Dr Jay's OK.",
+            "<b>CRM:</b> you train counsellors, answer their questions, create new CRM users and set up their CRM telephony (see <b>CRM desk: users and telephony</b>). Other CRM settings and data: only with Dr Jay's OK.",
             "<b>Escalation:</b> counsellor → you → Dr Jay. Try to solve it first, then escalate with details (counsellor, lead ID, screenshot, time).",
             "<b>First 10-15 days:</b> every request is done together with Dr Jay on a live call with screen sharing.",
             "<b>Goal:</b> fully on your own within 1-2 months."
@@ -188,14 +188,14 @@
         },
         {
           id: "send-to-jay",
-          title: "Step 6: Ask for the CRM login",
-          intro: "CRM users are created by Dr Jay from the back end. You send one email with the details.",
-          extra: "emailtemplate",
+          title: "Step 6: Create the CRM login",
+          intro: "You now create the CRM user yourself, from the CRM desk. Then set up their telephony agent.",
+          video: "crm-desk-setup",
           steps: [
-            "Email Dr Jay with the six details in the template below.",
-            "The email is picked up and the CRM user is created, then you get a confirmation.",
-            "Then do the <b>CRM telephony setup</b> yourself (CRM admin section) so Call works for them."
-          ]
+            "Follow the <b>CRM desk: users and telephony</b> section, steps 1 to 6.",
+            "Then email Dr Jay with the details below, so he knows a new user is live and can add them to the Sales Hierarchy."
+          ],
+          extra: "emailtemplate"
         },
         {
           id: "counsellor-setup",
@@ -292,7 +292,7 @@
             "Pick the counsellor's <b>user</b>.",
             "Fill the fields shown in the next topic, then <b>Save</b>."
           ],
-          tip: "This is written so you can do it on your own. For the first few setups Dr Jay will be on the call with you; after that you run it independently."
+          tip: "The full click-by-click guide, with a film, is in <b>CRM desk: users and telephony</b> (Step 5)."
         },
         {
           id: "telephony-fields",
@@ -360,6 +360,107 @@
 
     /* ------------------------------------------------------------ */
     {
+      id: "crmdesk",
+      title: "CRM desk: users and telephony",
+      summary: "Create a CRM login yourself from the desk, give the right roles and campus, then set up the telephony agent.",
+      topics: [
+        {
+          id: "watch",
+          title: "Watch first: the whole setup (3 min)",
+          intro: "One short film of the full job on the real CRM desk, with a test user. Watch it once, then use the steps that follow when you do it for real.",
+          video: "crm-desk-setup",
+          steps: [
+            "<b>Before you start:</b> finish the Exotel steps, so you have the counsellor's <b>official Exotel number</b>.",
+            "<b>Have ready:</b> first and last name, GEMS email, personal mobile, Exotel number, campus, and whether they are a <b>school counsellor</b>, a <b>school manager</b> or <b>central team</b>.",
+            "<b>The order:</b> 1 create the user, 2 roles and modules, 3 default app and first password, 4 campus access, 5 telephony agent, 6 test call."
+          ],
+          tip: "The desk is the back office of the CRM: gemseducation.m.frappe.cloud/desk. Your login has System Manager, so you can do all of this yourself."
+        },
+        {
+          id: "create-user",
+          title: "Step 1: Create the user",
+          intro: "Desk → search <b>User</b> → <b>Add User</b> → <b>Edit Full Form</b>.",
+          steps: [
+            "Open the desk, type <b>User</b> in the search bar and open the <b>User</b> list.",
+            "Click <b>+ Add User</b>. In the small box, click <b>Edit Full Form</b> (the small box hides the ticks below).",
+            "Type their <b>GEMS email</b>, <b>First Name</b> and <b>Last Name</b>.",
+            "<b>Untick Takes new enquiries.</b> Only the central admissions team has this ticked.",
+            "<b>Untick Send Welcome Email.</b> You share the login yourself.",
+            "Click <b>Save</b>. A box says the user has no roles yet: click <b>Add Roles</b>."
+          ],
+          warn: "If Takes new enquiries stays ticked, enquiries from every campus start going to this person. Untick it for every school user and manager. Central team: only when Dr Jay says so."
+        },
+        {
+          id: "roles",
+          title: "Step 2: Roles and modules",
+          intro: "Roles decide what the person can do. Pick by who they are.",
+          extra: "rolestable",
+          steps: [
+            "On the <b>Roles & Permissions</b> tab, tick the roles from the table above. Leave every other role unticked.",
+            "Click <b>Save</b>.",
+            "Reload the page (the module list only shows after the roles are saved). Scroll down to <b>Allow Modules</b>.",
+            "Click <b>Unselect All</b>, then tick only <b>FCRM</b> and <b>Frappe Whatsapp</b>.",
+            "Click <b>Save</b>."
+          ],
+          warn: "Never give System Manager, Sales Manager or Insights Admin to a counsellor. If someone asks for a role that is not in the table, check with Dr Jay first."
+        },
+        {
+          id: "login-settings",
+          title: "Step 3: Default app and first password",
+          intro: "So they land in the CRM after login, and can log in on day one.",
+          steps: [
+            "Open the <b>Settings</b> tab → <b>App</b> → set <b>Default App</b> to <b>crm</b>. Click <b>Save</b>.",
+            "Top right, click <b>Password</b> → <b>Change Password</b>.",
+            "Type a temporary password (for example: their first name + @ + 4 digits + !) and click <b>Change Password</b>.",
+            "Send the counsellor their GEMS email and the temporary password on Teams or WhatsApp. Ask them to change it after the first login (avatar → My Settings → Change Password)."
+          ],
+          tip: "The CRM emails the counsellor a short \"your password has been changed\" alert. That is normal. Security Settings → Simultaneous Sessions is 2 by default: leave it."
+        },
+        {
+          id: "campus",
+          title: "Step 4: Campus access (User Permission)",
+          intro: "This decides which campus's families they see. Without it, a school user sees nothing.",
+          steps: [
+            "Search <b>User Permission</b> → <b>+ Add User Permission</b>.",
+            "<b>User:</b> the new user.",
+            "<b>Allow:</b> CRM Territory.",
+            "<b>For Value:</b> their campus, for example GEMS Millennium School - Vikhroli.",
+            "Keep <b>Apply To All Document Types</b> ticked. Click <b>Save</b>.",
+            "School managers get the same permission for their campus. Central team counsellors get <b>no</b> campus permission."
+          ],
+          warn: "School hand-offs go to the users who have the campus permission. When someone leaves, delete their permission the same day, or new families keep going to them."
+        },
+        {
+          id: "telephony",
+          title: "Step 5: CRM telephony agent",
+          intro: "This links the CRM user to Exotel, so the Call button rings their own phone.",
+          steps: [
+            "Search <b>CRM Telephony Agent</b> → <b>+ Add CRM Telephony Agent</b>.",
+            "<b>User:</b> the new user. <b>Default Medium:</b> Exotel.",
+            "<b>Exotel Number:</b> their official Exotel number with the leading 0, written with no dashes or spaces (092-288-31897 → <b>09228831897</b>).",
+            "<b>Phone Numbers</b> → <b>Add row</b> → their personal mobile (10 digits) → tick <b>Is Primary</b>.",
+            "Click <b>Save</b>. The <b>Device</b> field now shows and starts as <b>Computer</b>: change it to <b>Phone</b> and <b>Save</b> again."
+          ],
+          warn: "Device must always be Phone. On Computer, the call tries to ring in the browser and the counsellor hears nothing."
+        },
+        {
+          id: "check",
+          title: "Step 6: Test call, hand over, and leavers",
+          intro: "Finish with a real test, then tell Dr Jay it is done.",
+          steps: [
+            "Ask the counsellor to log in at gemseducation.m.frappe.cloud/crm, open a test lead and click <b>Call</b>.",
+            "Their own phone rings first. The parent side shows only the official Exotel number.",
+            "Tell Dr Jay the user is live, so he can place them under their manager in the <b>Sales Hierarchy</b>.",
+            "<b>Someone leaves:</b> open their User → untick <b>Enabled</b> → Save. Delete their CRM Territory <b>User Permission</b>. Ask Dr Jay to move their open leads. Free their Exotel number (Exotel admin → Someone leaves).",
+            "<b>Exotel number changes</b> (spam swap): open their CRM Telephony Agent and update <b>Exotel Number</b>. Save."
+          ],
+          tip: "Never delete a user who has worked on leads. Untick Enabled instead, so their history stays."
+        }
+      ]
+    },
+
+    /* ------------------------------------------------------------ */
+    {
       id: "training",
       title: "Running a training",
       summary: "How to run a one-to-one counsellor session on Teams.",
@@ -399,6 +500,12 @@
         }
       ]
     }
+  ];
+
+  const ROLES_TABLE = [
+    ["School counsellor", "Sales User + GEMS Campus Head", "Untick", "Their campus"],
+    ["School manager / campus head", "Sales Manager + GEMS Campus Head (+ Insights User for dashboards)", "Untick", "Their campus"],
+    ["Central team counsellor", "Sales User + GEMS Central Counsellor", "Only if Dr Jay says", "None"]
   ];
 
   const STATUS_TABLE = [
@@ -444,7 +551,7 @@
   ];
 
   const EMAIL_TEMPLATE = `To: Dr Jay Vora
-Subject: New CRM user: <First name> <Last name>
+Subject: New CRM user live: <First name> <Last name>
 
 First name:
 Last name:
@@ -486,12 +593,32 @@ Next session:`;
       ]
     },
     {
+      id: "admin-crmdesk",
+      title: "CRM desk: users and telephony quiz",
+      summary: "Creating a user, roles, campus access, telephony agent and leavers.",
+      questions: [
+        { type: "order", q: "Put the new CRM user steps in order.", items: ["Create the user (Edit Full Form)", "Roles and modules", "Default app and first password", "Campus access (User Permission)", "CRM telephony agent", "Test call"], explain: "User, roles, login, campus, telephony, test." },
+        { type: "single", q: "You click Add User and a small box opens. What next?", options: ["Click Edit Full Form", "Save the small box", "Close it and use the CRM settings"], answer: 0, explain: "The full form shows the ticks you must change." },
+        { type: "multi", q: "For a new school counsellor, which two boxes do you untick on the first screen? Select both.", options: ["Takes new enquiries", "Send Welcome Email", "Enabled", "Time Zone"], answer: [0, 1], explain: "Untick both. Leave Enabled ticked." },
+        { type: "single", q: "Why must Takes new enquiries be unticked for school users?", options: ["Otherwise enquiries from every campus start going to them", "Otherwise they cannot log in", "It turns off their phone"], answer: 0, explain: "That box puts them in the central round robin." },
+        { type: "multi", q: "Which roles does a school counsellor get? Select all.", options: ["Sales User", "GEMS Campus Head", "System Manager", "GEMS Central Counsellor"], answer: [0, 1], explain: "Sales User + GEMS Campus Head." },
+        { type: "single", q: "A school counsellor cannot mark a family Enrolled or release the admission letter. Most likely?", options: ["GEMS Campus Head role is missing", "Their Exotel number is wrong", "Send Welcome Email was unticked"], answer: 0, explain: "GEMS Campus Head unlocks letters and Enrolled." },
+        { type: "single", q: "Which roles does a central team counsellor get?", options: ["Sales User + GEMS Central Counsellor", "Sales Manager + GEMS Campus Head", "System Manager"], answer: 0, explain: "Central team: Sales User + GEMS Central Counsellor, no campus permission." },
+        { type: "single", q: "In Allow Modules, what do you leave ticked?", options: ["Only FCRM and Frappe Whatsapp", "Everything", "Nothing at all"], answer: 0, explain: "Unselect All, then tick those two." },
+        { type: "single", q: "What is the Default App for every counsellor?", options: ["crm", "insights", "Blank"], answer: 0, explain: "crm, so they land in the CRM after login." },
+        { type: "single", q: "How does a school user get to see their campus's families?", options: ["User Permission: Allow CRM Territory, For Value = their campus", "A role called Campus", "Tick Takes new enquiries"], answer: 0, explain: "Campus access is a User Permission on CRM Territory." },
+        { type: "single", q: "After you save the telephony agent, Device shows Computer. What do you do?", options: ["Change it to Phone and save again", "Leave it", "Delete the agent"], answer: 0, explain: "Always Phone." },
+        { type: "single", q: "The sheet says the Exotel number is 092-288-31897. What do you type?", options: ["09228831897", "9228831897", "092-288-31897"], answer: 0, explain: "Keep the leading 0, drop the dashes." },
+        { type: "single", q: "A counsellor leaves GEMS. What do you do in the CRM?", options: ["Untick Enabled, delete their campus permission, ask Dr Jay to move their leads", "Delete the user", "Nothing"], answer: 0, explain: "Disable, remove campus access, move leads. Never delete a user who worked on leads." }
+      ]
+    },
+    {
       id: "admin-crm",
       title: "CRM admin and sales flow quiz",
       summary: "Telephony setup, statuses, views and who does what.",
       questions: [
-        { type: "single", q: "Who creates a new CRM user?", options: ["Dr Jay, from the back end, after your email", "The counsellor themselves", "You, in the CRM settings"], answer: 0, explain: "You email the six details; the user is created and confirmed back." },
-        { type: "multi", q: "Which details go in the new-user email? Select all.", options: ["First and last name", "GEMS email", "Personal mobile", "Exotel number", "School / campus", "Date of birth"], answer: [0, 1, 2, 3, 4], explain: "Name, email, personal number, Exotel number, campus." },
+        { type: "single", q: "Who creates a new CRM user?", options: ["You, from the CRM desk (User, Add User, Edit Full Form)", "The counsellor themselves", "Exotel, automatically"], answer: 0, explain: "You create it from the desk, then email Dr Jay that the user is live." },
+        { type: "multi", q: "Which details go in the new-user email to Dr Jay? Select all.", options: ["First and last name", "GEMS email", "Personal mobile", "Exotel number", "School / campus", "Date of birth"], answer: [0, 1, 2, 3, 4], explain: "Name, email, personal number, Exotel number, campus." },
         { type: "single", q: "In the CRM telephony agent, what is Device?", options: ["Phone", "Computer", "Browser"], answer: 0, explain: "Always Phone." },
         { type: "single", q: "Which phone number is marked Primary in the telephony agent?", options: ["The counsellor's personal SIM", "The school landline", "Dr Jay's number"], answer: 0, explain: "Personal SIM, Is Primary ticked; Exotel Number holds the official number." },
         { type: "order", q: "Put the enquiry stages in order.", items: ["New", "Contacted", "Visit Scheduled", "Visit Done"], explain: "New → Contacted → Visit Scheduled → Visit Done." },
@@ -506,10 +633,10 @@ Next session:`;
         { type: "single", q: "Which view shows leads whose last call was not picked up?", options: ["DNP Leads", "Fresh leads", "Visits today"], answer: 0, explain: "DNP = Did Not Pick up." },
         { type: "single", q: "A coordinator wants to log a joined student's term feedback. Where?", options: ["MyClassboard (ERP)", "The CRM lead notes", "Exotel"], answer: 0, explain: "The CRM is for admissions only." },
         { type: "single", q: "A counsellor's Exotel call is not on the lead's Calls tab. What do you do?", options: ["Tell Dr Jay with the lead ID (known linking issue)", "Ask them to call again", "Create a new lead"], answer: 0, explain: "Exotel calls are linked in bulk until the fix is live." },
-        { type: "single", q: "Which CRM change do you own as admin?", options: ["Telephony agent setup for new counsellors", "Editing any lead's fees", "Changing public views"], answer: 0, explain: "Telephony setup is yours (with Dr Jay on the first few). Anything else only with his OK." }
+        { type: "single", q: "Which CRM change do you own as admin?", options: ["New users, their roles, campus access and telephony agent", "Editing any lead's fees", "Changing public views"], answer: 0, explain: "Users and telephony are yours. Anything else only with Dr Jay's OK." }
       ]
     }
   ];
 
-  window.GTA_ADMIN = { SECTIONS, STATUS_TABLE, VIEWS_TABLE, FAQ, EMAIL_TEMPLATE, TRAINING_EMAIL, ADMIN_QUIZZES };
+  window.GTA_ADMIN = { ROLES_TABLE, SECTIONS, STATUS_TABLE, VIEWS_TABLE, FAQ, EMAIL_TEMPLATE, TRAINING_EMAIL, ADMIN_QUIZZES };
 })();
