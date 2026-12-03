@@ -61,6 +61,14 @@
     "v-walk-in-fill",
     "v-walk-in-next",
     "v-walk-in-when",
+    "v-whatsapp-why",
+    "v-whatsapp-rule24",
+    "v-whatsapp-template",
+    "v-whatsapp-which",
+    "v-whatsapp-reply",
+    "v-whatsapp-notify",
+    "v-whatsapp-ticks",
+    "v-whatsapp-rules",
   ]);
   window.GCT_CONTENT.MODULES.forEach((m) => m.lessons.forEach((l) => { const n = `v-${m.id}-${l.id}`; if (!l.video && V.has(n)) l.video = n; }));
   window.GTA_ADMIN.SECTIONS.forEach((s) => s.topics.forEach((t) => { const n = `v-hb-${s.id}-${t.id}`; if (!t.video && V.has(n)) t.video = n; }));
