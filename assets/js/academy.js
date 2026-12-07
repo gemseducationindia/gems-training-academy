@@ -1,4 +1,4 @@
-/* GEMS Training Academy: handbook, screen-share trainer and quizzes. No build step. */
+/* GEMS Training Academy: lead journey, admin handbook, counsellor training and quizzes. No build step. */
 (function () {
   const CFG = window.GCT_CONFIG;
   const { MODULES, STAGES, REASONS } = window.GCT_CONTENT;
@@ -14,28 +14,82 @@
     set(k, v) { try { localStorage.setItem("gta:" + k, JSON.stringify(v)); } catch (e) {} }
   };
   const go = (h) => { location.hash = h; };
-  /* Counsellor-only mode (counsellor.html): just the counsellor training and its quizzes. */
-  const AP = window.GTA_MODE === "approver";
-  const CO = window.GTA_MODE === "counsellor" || AP;
-  const GROUP = AP ? "Approver" : "Counsellor";
+  /* counsellor.html: only the lead journey, counsellor training and its quizzes. */
+  const CO = window.GTA_MODE === "counsellor";
+
+  /* Simple line icons (24px grid, stroke = currentColor). */
+  const ICON = {
+    play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+    book: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    check: '<path d="M9 11.5l2.5 2.5L16 9.5"/><rect x="3.5" y="3.5" width="17" height="17" rx="4"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+    phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+    print: '<path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z"/>'
+  };
+  const ic = (n, cls) => `<svg class="ico ${cls || ""}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
+  /* ---------- the lead journey (today's CRM flow) ---------- */
+  const JOURNEY = {
+    enquiry: [
+      { st: "New", t: "Enquiry comes in", d: "From the website, ads, QR codes, walk-in and event forms. Shared out to a counsellor by itself. Shows in Fresh leads.", to: "crm-basics/1" },
+      { t: "Call the parent", d: "Phone button on the enquiry. The call goes out on Exotel. When it ends, the call log appears on the enquiry by itself.", to: "calling/0" },
+      { t: "Update the call log", d: "Open the call, click the pencil, set the outcome (e.g. Spoke to parent) and Hot / Warm / Cold, then Update.", to: "calling/1" },
+      { st: "Contacted", t: "Move to Contacted", d: "Change New to Contacted by hand, and only if the call connected.", to: "calling/3" },
+      { st: "Visit Scheduled", t: "Book a visit", d: "Date, time and who meets the family. Saving it hands the family to the school.", to: "visits/0" },
+      { st: "Visit Done", t: "Mark the visit", d: "After the family visits: Visit Done, how it went and a short note.", to: "visits/2" },
+      { t: "Fees and discount", d: "Data tab of the enquiry. Check the fee grid. Enter any discount accurately, with its reason.", to: "financials/2" },
+      { st: "Application Submitted", t: "Start Application", d: "The enquiry becomes an application. The fees and discount carry over.", to: "financials/4" }
+    ],
+    application: [
+      { st: "Application Fee Paid", t: "Record the fee", d: "Amount, paid on, and the receipt or transaction number.", to: "application/1" },
+      { st: "Documents Submitted", t: "Documents in", d: "Move the status when the family's documents are received.", to: "application/2" },
+      { st: "Admission Letter Released", t: "Admission letter", d: "The letter is saved with the application.", to: "application/2" },
+      { st: "Blocking Fee Paid", t: "Record the blocking fee", d: "Same payment dialog: amount, date, receipt.", to: "application/3" },
+      { st: "Enrolled", t: "Seat confirmed", d: "All payments listed on the Data tab with receipts.", to: "application/3" }
+    ],
+    short: ["New", "Call", "Call log", "Contacted", "Book visit", "Visit Done", "Fees + discount", "Start Application", "Payments", "Enrolled"]
+  };
+  const lane = (title, sub, list, startNo, compact) => `
+    <section class="lane">
+      <header><h3>${title}</h3><span>${sub}</span></header>
+      <ol class="jsteps ${compact ? "compact" : ""} c${list.length}">${list.map((s, i) => `
+        <li><span class="n">${startNo + i}</span><div>
+          ${s.st ? `<span class="tag">${esc(s.st)}</span>` : ""}<b>${esc(s.t)}</b>
+          <p>${esc(s.d)}</p>${compact ? "" : `<a href="#/train/${s.to}">Learn this step ${ic("arrow")}</a>`}</div></li>`).join("")}
+      </ol>
+    </section>`;
+  const journeyLanes = (compact) =>
+    lane("1 · Enquiry", "Enquiries menu · the counsellor who owns the lead", JOURNEY.enquiry, 1, compact) +
+    `<div class="handover">${ic("arrow")} Saving the visit hands the family to the school: the desk becomes School and the school counsellor owns the lead.</div>` +
+    lane("2 · Application", "Applications menu · the school counsellor", JOURNEY.application, JOURNEY.enquiry.length + 1, compact);
+  const journeyNotes = () => `
+    <div class="notes4">
+      <div class="box"><b>Call not answered</b><p>Set a task with a due time. It shows in Today's followup. Unanswered numbers show in DNP Leads.</p></div>
+      <div class="box"><b>Visit missed</b><p>It shows in Visit No show. Call the family again and rebook the visit.</p></div>
+      <div class="box"><b>Auto dialler (central team)</b><p>Marks every dialled lead Replied by itself, and New to Contacted when the call connects. Each lead opens in a new tab.</p></div>
+      <div class="box"><b>Endings</b><p>Enquiry: <span class="chip">Junk</span> or <span class="chip">Lost</span>. Application: <span class="chip">Waitlisted</span> <span class="chip">Rejected</span> <span class="chip">Withdrawn</span>. Always pick the reason.</p></div>
+    </div>`;
+  const flowStrip = () => `<ol class="strip">${JOURNEY.short.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
 
   /* ---------- layout ---------- */
   function page(active, inner, cls) {
+    const tabs = (CO ? [["train", "Training"], ["journey", "Lead journey"], ["quizzes", "Quizzes"]]
+      : [["journey", "Lead journey", "Journey"], ["handbook", "Admin handbook", "Handbook"], ["train", "Train a counsellor", "Train"], ["quizzes", "Quizzes"]]);
     app.innerHTML = `
-      <header class="top">
-        <a class="brand" href="${CO ? "#/train" : "#/"}"><span class="logo">◆</span><span><b>GEMS Training Academy</b><small>${AP ? "Discount approver training" : CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
-        <nav class="tabs">${CO ? `
-          <a href="#/train" class="${active === "train" ? "on" : ""}">Training</a>
-          <a href="#/quizzes" class="${active === "quizzes" ? "on" : ""}">Quizzes</a>` : `
-          <a href="#/journey" class="${active === "journey" ? "on" : ""}">Lead Journey Video</a>
-          <a href="#/handbook" class="${active === "handbook" ? "on" : ""}">Admin handbook</a>
-          <a href="#/train" class="${active === "train" ? "on" : ""}">Train a counsellor</a>
-          <a href="#/quizzes" class="${active === "quizzes" ? "on" : ""}">Quizzes</a>`}
-        </nav>
-      </header>
+      <header class="top"><div class="topin">
+        <a class="brand" href="${CO ? "#/train" : "#/"}"><span class="logo">G</span><span><b>Training Academy</b><small>${CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
+        <nav class="tabs">${tabs.map(([h, t, sh]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"${sh ? ` data-s="${sh}"` : ""}>${t}</a>`).join("")}</nav>
+      </div></header>
       <main class="${cls || ""}">${inner}</main>`;
     window.scrollTo(0, 0);
   }
+  const head = (kicker, title, text) => `<section class="phead">${kicker ? `<p class="kicker">${kicker}</p>` : ""}<h1>${title}</h1>${text ? `<p>${text}</p>` : ""}</section>`;
+  const video = (name, poster, v) => `<figure class="media"><div class="vwrap"><video controls playsinline preload="metadata" poster="assets/video/${poster || name}.jpg${v || ""}" src="assets/video/${name}.mp4${v || ""}"></video></div>
+      <div class="vctl"><button class="chipbtn" data-speed="0.75">0.75×</button><button class="chipbtn" data-speed="1">1×</button><button class="chipbtn" data-act="replay">Replay</button></div></figure>`;
 
   /* ---------- home ---------- */
   function viewHome() {
@@ -43,17 +97,19 @@
     const total = A.SECTIONS.reduce((n, s) => n + s.topics.length, 0);
     const done = Object.keys(read).length;
     page("", `
-      <section class="hero">
-        <h1>Learn it. Do it. Teach it.</h1>
-        <p>Short, visual, step-by-step training for Exotel calling and the GEMS Admissions CRM. Jump to the topic you need, follow the steps, then check yourself with a quiz.</p>
-      </section>
-      <a class="big jcard" href="#/journey"><span class="ic">🎬</span><b>Lead Journey Video</b><span>One family from Visit Scheduled to Enrolled in about 7 minutes, explained slowly in full sentences and recorded on the CRM: fees, approval, application, commitment email, payments. Then the flow to remember.</span><em>Watch first →</em></a>
+      ${head("GEMS Admissions", "Learn it. Do it. Teach it.", "Short, step-by-step training for Exotel calling and the GEMS Admissions CRM. Every step has a clip recorded on the real CRM.")}
+      <a class="feature" href="#/journey">
+        <span class="thumb"><img src="assets/video/lead-journey.jpg?v=4" alt=""><span class="playbtn">${ic("play")}</span></span>
+        <span class="ftext"><span class="kicker">Start here · 5 min film</span><b>The lead journey</b>
+          <span>One family from first enquiry to Enrolled, recorded on the CRM. Then the steps to remember.</span>
+          ${flowStrip()}</span>
+      </a>
       <div class="cards3">
-        <a class="big" href="#/handbook"><span class="ic">📘</span><b>Admin handbook</b><span>For the Exotel and CRM owner. Add counsellors, groups, flows and numbers; create CRM users and their telephony agent; sales flow; fixing common problems.</span><em>${done} of ${total} topics read →</em></a>
-        <a class="big" href="#/train"><span class="ic">🖥️</span><b>Train a counsellor</b><span>Share your screen and walk a counsellor through every step: filters, quick views, calls, intent, lead details, statuses, visits, application and fees.</span><em>${MODULES.length} modules →</em></a>
-        <a class="big" href="#/quizzes"><span class="ic">✅</span><b>Quizzes</b><span>Check what you know. Admin quizzes for the platform owner, module quizzes and a final mix for counsellors.</span><em>Pass mark ${CFG.PASS_MARK}% →</em></a>
+        <a class="card link" href="#/handbook">${ic("book", "big")}<b>Admin handbook</b><span>For the Exotel and CRM owner: counsellors, groups, flows and numbers, CRM users and telephony, fixing common problems.</span><em>${done} of ${total} topics read ${ic("arrow")}</em></a>
+        <a class="card link" href="#/train">${ic("screen", "big")}<b>Train a counsellor</b><span>Share your screen and go step by step: calls and the call log, views, visits, fees and discount, application.</span><em>${MODULES.length} modules ${ic("arrow")}</em></a>
+        <a class="card link" href="#/quizzes">${ic("check", "big")}<b>Quizzes</b><span>Admin quizzes for the platform owner, a quiz for every module and a final mix for counsellors.</span><em>Pass mark ${CFG.PASS_MARK}% ${ic("arrow")}</em></a>
       </div>
-      <section class="panel">
+      <section class="card">
         <h2>How a call works</h2>
         ${extra("callmap")}
       </section>`);
@@ -61,60 +117,35 @@
 
   /* ---------- lead journey ---------- */
   function viewJourney() {
-    const steps = [
-      ["V", "Visit", "The visit is booked, so the status says Visit Scheduled. After the family visits, change it to Visit Done.", "enq"],
-      ["C", "Check", "Check that the child's grade, curriculum and academic year are correct.", "enq"],
-      ["F", "Fees", "On the Data tab, enter the discount and the reason for all three fees, in one go.", "fee"],
-      ["A", "Approve", "The discount goes to the principal first, and then to finance. Coimbatore goes straight to finance.", "apr"],
-      ["A", "Apply", "Click Start Application. You do not need to wait for the approval.", "app"],
-      ["E", "Email", "After both approvals, send the commitment email with the exact amounts.", "fee"],
-      ["P", "Pay", "MyClassBoard collects the money. You record each payment in the CRM by hand.", "pay"],
-      ["E", "Enrol", "When the first tuition payment comes in, change the status to Enrolled.", "end"]
-    ];
     page("journey", `
-      <section class="hero small">
-        <h1>Lead Journey: Visit Scheduled to Enrolled</h1>
-        <p>Watch once from start to finish, recorded on the CRM with a test family. It goes slowly and explains every step in full sentences. Then remember the eight steps below.</p>
-      </section>
-      <figure class="media jvideo"><video controls playsinline preload="metadata" poster="assets/video/lead-journey.jpg?v=2" src="assets/video/lead-journey.mp4?v=2"></video>
-        <div class="vctl"><button class="btn ghost" data-speed="0.75">Slower</button><button class="btn ghost" data-speed="1">Normal</button><button class="btn ghost" data-act="replay">↺ Replay</button></div></figure>
-      <section class="panel">
-        <p class="k">The flow to remember</p>
-        <h2 class="jmn">Visit · Check · Fees · Approve · Apply · Email · Pay · Enrol</h2>
-        <ol class="jflow">${steps.map(([l, t, s, c], i) => `<li class="${c}"><span class="jl">${i + 1}</span><b>${t}</b><span>${s}</span></li>`).join("")}</ol>
-        <div class="jside">
-          <div class="jbox apr"><p class="k">Who approves a discount</p>
-            <div class="jchain"><span>Counsellor saves discount + reason</span><i>→</i><span>Level 1: Principal</span><i>→</i><span>Level 2: Finance</span><i>→</i><span class="ok">Net comes down</span></div>
-            <p class="small muted">Coimbatore has no principal: it goes straight to finance. A bigger discount later is a fresh approval.</p></div>
-          <div class="jbox pay"><p class="k">Payments until MyClassBoard is linked</p>
-            <div class="jchain"><span>MyClassBoard sends link + form</span><i>→</i><span>Parent pays</span><i>→</i><span>You: status → amount, date, reference → Save</span></div></div>
-          <div class="jbox never"><p class="k">Never</p><ul><li>Add a discount after Start Application</li><li>Leave a discount without a reason</li><li>Send the commitment email before approval</li><li>Use Microsoft Forms</li></ul></div>
-        </div>
-      </section>
-      <p class="center"><a class="btn" href="#/train/financials/0">Go through it step by step →</a></p>`);
+      ${head("Lead journey", "From first enquiry to Enrolled", "Watch the film once. It follows one test family on the real CRM, slowly, step by step. Then learn the steps below.")}
+      <div class="jtop">${video("lead-journey", null, "?v=4")}</div>
+      <div class="jhead"><h2>The steps to remember</h2><a class="btn ghost sm" href="crm-flowchart.html" target="_blank" rel="noopener">${ic("print")} One-page version</a></div>
+      ${flowStrip()}
+      <div class="lanes">${journeyLanes(false)}</div>
+      ${journeyNotes()}
+      <section class="card worklists"><h3>Your work lists</h3><p class="muted">Left sidebar of the CRM, under Public Views.</p>
+        <div class="chips">${["Fresh leads", "Leads not called", "DNP Leads", "Today's followup", "Missed Follow-up", "Visits today", "Visit No show", "Hot & Warm Leads", "Application Submitted"].map((v) => `<span class="chip">${esc(v)}</span>`).join("")}</div></section>
+      <p class="center"><a class="btn" href="#/train/calling/0">Go through it step by step ${ic("arrow")}</a></p>`);
   }
 
   /* ---------- extras (diagrams, tables, templates) ---------- */
   function extra(kind) {
     if (kind === "callmap") return `
-      <div class="flowmap">
-        <div class="node crm"><b>CRM</b><span>Counsellor clicks Call on the lead</span></div><div class="arr">→</div>
-        <div class="node exo"><b>Exotel flow</b><span>Gems Outbound &lt;name&gt; → their group</span></div><div class="arr">→</div>
-        <div class="node sim"><b>Personal SIM rings</b><span>Counsellor picks up (bridge)</span></div><div class="arr">→</div>
-        <div class="node parent"><b>Parent's phone</b><span>Sees only the official Exotel number</span></div>
-      </div>
-      <p class="muted small">Recorded and logged every time. The parent never sees the counsellor's personal number.</p>`;
+      <ol class="flowmap">
+        <li><b>CRM</b><span>Counsellor clicks the phone button on the enquiry</span></li>
+        <li><b>Exotel flow</b><span>Gems Outbound &lt;name&gt; → their group</span></li>
+        <li><b>Counsellor's phone rings</b><span>Counsellor picks up, then the parent is dialled</span></li>
+        <li><b>Parent's phone</b><span>Sees only the official GEMS number</span></li>
+        <li><b>Back in the CRM</b><span>The call log appears on the enquiry by itself</span></li>
+      </ol>
+      <p class="muted small">Recorded every time. The parent never sees the counsellor's personal number.</p>`;
     if (kind === "newuser") return `<ol class="chips6">${["Add person", "Verify number", "Create group", "Duplicate flow", "Attach ExoPhone", "CRM telephony"].map((s, i) => `<li><span>${i + 1}</span>${s}</li>`).join("")}</ol>`;
     if (kind === "emailtemplate") return template(A.EMAIL_TEMPLATE);
     if (kind === "trainingemail") return template(A.TRAINING_EMAIL);
-    if (kind === "journey" || kind === "stages" || kind === "appstages") {
-      const row = (label, list, c) => `<div class="journey ${c}"><p class="k">${label}</p><ol>${list.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div>`;
-      if (kind === "stages") return row("Enquiry stages", STAGES.enquiry, "enq");
-      if (kind === "appstages") return row("Application stages", STAGES.application, "appl");
-      return row("1. Enquiry", STAGES.enquiry, "enq") +
-        row("2. After Visit Done: fees and discount (Data tab)", ["Enter fees", "Enter discount amount", "Enter discount reason", "Discount approval request goes out", "Approved"], "fee") +
-        `<div class="startapp">3. In parallel: Start Application ↓ (update statuses by hand until the ERP link is live)</div>` + row("Application", STAGES.application, "appl");
-    }
+    if (kind === "journey") return `<div class="jstrip">${flowStrip()}</div>`;
+    if (kind === "stages") return `<p class="k">Enquiry stages</p><ol class="strip">${STAGES.enquiry.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
+    if (kind === "appstages") return `<p class="k">Application stages</p><ol class="strip">${STAGES.application.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>`;
     if (kind === "rolestable") return table(["Who", "Roles to tick", "Takes new enquiries", "Campus permission"], A.ROLES_TABLE);
     if (kind === "statustable") return table(["Status", "Stage", "What it means"], A.STATUS_TABLE);
     if (kind === "viewstable") return table(["Quick view", "What it shows", "When to use"], A.VIEWS_TABLE);
@@ -122,25 +153,25 @@
     if (kind === "walkins") return `<div class="walkins"><p class="k">Walk-in form links</p><div class="grid">${CFG.CAMPUSES.map((c) =>
       `<a class="campus ${c.brand}" target="_blank" rel="noopener" href="${CFG.WALKIN_BASE + c.slug}/new"><span>${esc(c.name)}</span><small>Open form ↗</small></a>`).join("")}</div>
       <p class="muted small">Don't submit test entries: every submit creates a real lead.</p></div>`;
-    if (kind === "reasons") return `<div class="reasons"><div><p class="k junk">Junk reasons (examples)</p><ul>${REASONS.junk.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
-      <div><p class="k lost">Lost reasons (examples)</p><ul>${REASONS.lost.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div></div>`;
+    if (kind === "reasons") return `<div class="reasons"><div class="box"><p class="k">Junk: not a real enquiry</p><ul>${REASONS.junk.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div>
+      <div class="box"><p class="k">Lost: real family, not going ahead</p><ul>${REASONS.lost.map((r) => `<li>${esc(r)}</li>`).join("")}</ul></div></div>`;
     return "";
   }
-  const table = (h, rows) => `<div class="tbl"><table><thead><tr>${h.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td>${i ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-  const template = (t) => `<div class="tmpl"><pre>${esc(t)}</pre><button class="btn ghost copy" data-copy="${esc(t)}">Copy</button></div>`;
+  const table = (h, rows) => `<div class="tbl"><table><thead><tr>${h.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-h="${esc(h[i])}">${i ? esc(c) : `<b>${esc(c)}</b>`}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const template = (t) => `<div class="tmpl"><pre>${esc(t)}</pre><button class="chipbtn copy" data-copy="${esc(t)}">Copy</button></div>`;
 
   function media(l) {
     let h = "";
-    if (l.video) h += `<figure class="media"><video controls playsinline preload="metadata" poster="assets/video/${l.video}.jpg" src="assets/video/${l.video}.mp4"></video>
-      <div class="vctl"><button class="btn ghost" data-speed="0.75">Slower</button><button class="btn ghost" data-speed="1">Normal</button><button class="btn ghost" data-act="replay">↺ Replay</button></div></figure>`;
+    if (l.video) h += video(l.video);
     const img = l.img || l.image;
-    if (img) h += `<figure class="shot"><img src="${img.src}" alt="${esc(img.alt || img.caption || "")}" loading="lazy" data-zoom><figcaption>${esc(img.caption || "")} <span class="muted">(click to enlarge)</span></figcaption></figure>`;
+    if (img) h += `<figure class="shot"><img src="${img.src}" alt="${esc(img.alt || img.caption || "")}" loading="lazy" data-zoom><figcaption>${esc(img.caption || "")} <span class="muted">· tap to enlarge</span></figcaption></figure>`;
     return h;
   }
   const notes = (l) =>
     (l.remember ? `<div class="note good"><b>Remember</b>${fill(l.remember)}</div>` : "") +
     (l.tip ? `<div class="note good"><b>Tip</b>${fill(l.tip)}</div>` : "") +
     (l.warn ? `<div class="note warn"><b>Careful</b>${fill(l.warn)}</div>` : "");
+  const steps = (list, big) => list.length ? `<ol class="steps ${big ? "big" : ""}">${list.map((s) => `<li>${fill(s)}</li>`).join("")}</ol>` : "";
 
   /* ---------- handbook ---------- */
   function viewHandbook(sid, tid) {
@@ -155,26 +186,31 @@
       const k = s.id + "/" + t.id;
       return `<a href="#/handbook/${k}" class="${k === key ? "cur" : ""} ${read[k] ? "read" : ""}">${esc(t.title)}</a>`;
     }).join("")}</div>`).join("");
+    const pick = `<label class="mpick"><span>Topic ${idx + 1} of ${flat.length}</span><select id="pick">${secs.map((s) => `<optgroup label="${esc(s.title)}">${s.topics.map((t) =>
+      `<option value="${s.id}/${t.id}" ${s.id + "/" + t.id === key ? "selected" : ""}>${read[s.id + "/" + t.id] ? "✓ " : ""}${esc(t.title)}</option>`).join("")}</optgroup>`).join("")}</select></label>`;
     const prev = flat[idx - 1], next = flat[idx + 1];
     page("handbook", `
       <div class="hb">
-        <aside class="side"><input class="search" id="q" placeholder="Search topics…" autocomplete="off"><div id="nav">${nav}</div></aside>
+        <aside class="side"><div class="searchbox">${ic("search")}<input id="q" placeholder="Search topics" autocomplete="off"></div><div id="nav">${nav}</div></aside>
         <article class="topic">
+          ${pick}
           <p class="crumb">${esc(S.title)} · ${idx + 1} of ${flat.length}</p>
           <h1>${esc(T.title)}</h1>
           <p class="lead">${fill(T.intro)}</p>
           ${media(T)}
           ${T.extra ? extra(T.extra) : ""}
-          ${T.steps.length ? `<ol class="steps">${T.steps.map((s) => `<li>${fill(s)}</li>`).join("")}</ol>` : ""}
+          ${steps(T.steps)}
           ${notes(T)}
+          <label class="tick"><input type="checkbox" id="readbox" ${read[key] ? "checked" : ""}> I've learnt this</label>
           <div class="pager">
-            ${prev ? `<a class="btn ghost" href="#/handbook/${prev[0].id}/${prev[1].id}">← ${esc(prev[1].title)}</a>` : "<span></span>"}
-            <label class="tick"><input type="checkbox" id="readbox" ${read[key] ? "checked" : ""}> I've learnt this</label>
-            ${next ? `<a class="btn" href="#/handbook/${next[0].id}/${next[1].id}">${esc(next[1].title)} →</a>` : `<a class="btn" href="#/quizzes">Take the admin quizzes →</a>`}
+            ${prev ? `<a class="btn ghost" href="#/handbook/${prev[0].id}/${prev[1].id}">${ic("back")} <span>${esc(prev[1].title)}</span></a>` : "<span></span>"}
+            ${next ? `<a class="btn" href="#/handbook/${next[0].id}/${next[1].id}"><span>${esc(next[1].title)}</span> ${ic("arrow")}</a>` : `<a class="btn" href="#/quizzes">Admin quizzes ${ic("arrow")}</a>`}
           </div>
         </article>
       </div>`);
     document.getElementById("readbox").onchange = (e) => { const r = store.get("read", {}); if (e.target.checked) r[key] = 1; else delete r[key]; store.set("read", r); viewHandbook(S.id, T.id); };
+    document.getElementById("pick").onchange = (e) => go("#/handbook/" + e.target.value);
+    const cur = document.querySelector("#nav a.cur"); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: "nearest" });
     const q = document.getElementById("q");
     q.oninput = () => {
       const v = q.value.toLowerCase().trim();
@@ -191,13 +227,12 @@
   function viewTrainList() {
     const prog = store.get("train", {});
     page("train", `
-      ${AP ? `<section class="hero small"><h1>Discount approver training</h1>
-      <p>For principals, school heads and finance. Learn how to check and approve or reject a discount in the CRM. Play each clip, read the steps, then take the quiz at the end. Use <kbd>→</kbd> and <kbd>←</kbd> to move.</p></section>` : CO ? `<section class="hero small"><h1>Counsellor training</h1>
-      <p>Go through the modules in order. In each step, play the clip and read the steps. End each module with its quiz. Use <kbd>→</kbd> and <kbd>←</kbd> to move, and <b>Full screen</b> for a clean view.</p></section>` : `<section class="hero small"><h1>Train a counsellor</h1>
-      <p>Share your screen on Teams, open a module and go step by step. Play the clip, read the steps, then ask the question at the bottom. End each module with its quiz. Use <kbd>→</kbd> and <kbd>←</kbd> to move, and <b>Full screen</b> for a clean view.</p></section>`}
+      ${CO ? head("Counsellor training", "Learn the CRM, one step at a time", "Go through the modules in order. In each step, play the clip and read the steps. End each module with its quiz.")
+        : head("Train a counsellor", "Share your screen and go step by step", "Open a module on Teams, play the clip, read the steps, then ask the question at the bottom. End each module with its quiz.")}
+      <a class="jlink" href="#/journey">${ic("play")}<span><b>New here? Watch the lead journey first.</b> 5 minutes, the whole flow on the real CRM.</span>${ic("arrow")}</a>
       <div class="mods">${MODULES.map((m, i) => `
         <a class="mod" href="#/train/${m.id}/0"><span class="num">${i + 1}</span><span class="body"><b>${esc(m.title)}</b><span>${esc(m.summary)}</span>
-        <small>${m.lessons.length} steps · about ${m.minutes} min ${prog[m.id] ? `· <span class="ok">last: ${prog[m.id]}%</span>` : ""}</small></span></a>`).join("")}
+        <small>${m.lessons.length} steps · about ${m.minutes} min${prog[m.id] != null ? ` · <span class="${prog[m.id] >= CFG.PASS_MARK ? "ok" : "no"}">quiz ${prog[m.id]}%</span>` : ""}</small></span></a>`).join("")}
       </div>`);
   }
 
@@ -209,19 +244,26 @@
     const l = m.lessons[k];
     const dots = m.lessons.map((x, i) => `<a href="#/train/${mid}/${i}" class="dot ${i === k ? "cur" : i < k ? "done" : ""}" title="${esc(x.title)}">${i + 1}</a>`).join("");
     const last = k === m.lessons.length - 1;
+    const hasMedia = l.video || l.img || l.image || l.extra;
     page("train", `
       <div class="present" id="present">
-        <div class="pbar"><a href="#/train" class="muted">← Modules</a><span class="ptitle">Module ${mi + 1}: ${esc(m.title)}</span><span class="dots">${dots}</span><button class="btn ghost" id="fs">⛶ Full screen</button></div>
-        <h1>${k + 1}. ${esc(l.title)}</h1>
-        <p class="lead">${fill(l.intro)}</p>
-        <div class="pgrid ${l.video || l.image ? "" : "nomedia"}">
-          <div>${media(l)}${l.extra ? extra(l.extra) : ""}</div>
-          <div><ol class="steps big">${l.steps.map((s) => `<li>${fill(s)}</li>`).join("")}</ol>${notes(l)}</div>
+        <div class="pbar">
+          <a href="#/train" class="iconlink" aria-label="All modules">${ic("back")}</a>
+          <span class="ptitle"><small>Module ${mi + 1} of ${MODULES.length}</small>${esc(m.title)}</span>
+          <span class="dots">${dots}</span><span class="pcount">${k + 1} / ${m.lessons.length}</span>
+          <button class="iconlink fsbtn" id="fs" aria-label="Full screen">${ic("full")}</button>
         </div>
-        ${l.check ? `<section class="ask"><p class="k">Ask the counsellor</p><div id="qbox"></div></section>` : ""}
+        <div class="pprog"><span style="width:${((k + 1) / m.lessons.length) * 100}%"></span></div>
+        <h1>${esc(l.title)}</h1>
+        <p class="lead">${fill(l.intro)}</p>
+        <div class="pgrid ${hasMedia ? "" : "nomedia"}">
+          ${hasMedia ? `<div>${media(l)}${l.extra ? extra(l.extra) : ""}</div>` : ""}
+          <div>${steps(l.steps, true)}${notes(l)}</div>
+        </div>
+        ${l.check ? `<section class="ask"><p class="k">${CO ? "Check yourself" : "Ask the counsellor"}</p><div id="qbox"></div></section>` : ""}
         <div class="pager">
-          ${k > 0 ? `<a class="btn ghost" href="#/train/${mid}/${k - 1}">← Back</a>` : mi > 0 ? `<a class="btn ghost" href="#/train/${MODULES[mi - 1].id}/0">← Previous module</a>` : "<span></span>"}
-          ${last ? `<a class="btn" href="#/quiz/mod-${mid}">Module quiz →</a>` : `<a class="btn" href="#/train/${mid}/${k + 1}">Next →</a>`}
+          ${k > 0 ? `<a class="btn ghost" href="#/train/${mid}/${k - 1}">${ic("back")} Back</a>` : mi > 0 ? `<a class="btn ghost" href="#/train/${MODULES[mi - 1].id}/0">${ic("back")} Previous module</a>` : "<span></span>"}
+          ${last ? `<a class="btn" href="#/quiz/mod-${mid}">Module quiz ${ic("arrow")}</a>` : `<a class="btn" href="#/train/${mid}/${k + 1}">Next ${ic("arrow")}</a>`}
         </div>
       </div>`, "wide");
     if (l.check) question(document.getElementById("qbox"), l.check, { reveal: true });
@@ -252,7 +294,7 @@
       getAns = () => +(box.querySelector(".num input").value.replace(/[^\d.]/g, "") || NaN);
       correct = (a) => a === q.answer;
     } else if (t === "hotspot") {
-      body = `<div class="hot"><img src="${q.img}" alt=""><span class="mark" hidden></span><span class="zone" hidden></span></div><p class="muted small">Click on the picture.</p>`;
+      body = `<div class="hot"><img src="${q.img}" alt=""><span class="mark" hidden></span><span class="zone" hidden></span></div><p class="muted small">Tap the right place on the picture.</p>`;
       let pt = null;
       getAns = () => pt;
       correct = (p) => p && p[0] >= q.box[0] && p[0] <= q.box[2] && p[1] >= q.box[1] && p[1] <= q.box[3];
@@ -288,7 +330,7 @@
       });
       fb.hidden = false;
       fb.className = "fb " + (shown ? "info" : ok ? "ok" : "bad");
-      fb.innerHTML = `<b>${shown ? "Answer" : ok ? "Correct!" : "Not quite."}</b> ${ok ? "" : `Right answer: ${answerText()}. `}${fill(q.explain || "")}`;
+      fb.innerHTML = `<b>${shown ? "Answer" : ok ? "Correct" : "Not quite"}</b> ${ok ? "" : `Right answer: ${answerText()}. `}${fill(q.explain || "")}`;
       if (opt.onDone) opt.onDone(ok && !shown);
     };
     box.querySelector("[data-check]").onclick = () => {
@@ -301,20 +343,20 @@
 
   /* ---------- quizzes ---------- */
   function quizDefs() {
-    const list = CO ? [] : A.ADMIN_QUIZZES.map((z) => ({ id: z.id, group: "Admin", title: z.title, summary: z.summary, questions: () => shuffle(z.questions) }));
-    MODULES.forEach((m, i) => list.push({ id: "mod-" + m.id, group: GROUP, title: `${i + 1}. ${m.title}`, summary: m.summary, questions: () => shuffle(m.bank).slice(0, CFG.QUIZ_SIZE) }));
-    if (!AP) list.push({ id: "final", group: "Counsellor", title: "Final mix", summary: `${CFG.FINAL_SIZE} questions from every module.`, questions: () => shuffle(MODULES.flatMap((m) => m.bank)).slice(0, CFG.FINAL_SIZE) });
+    const list = CO ? [] : A.ADMIN_QUIZZES.map((z) => ({ id: z.id, group: "Admin", title: z.title, summary: z.summary, n: z.questions.length, questions: () => shuffle(z.questions) }));
+    MODULES.forEach((m, i) => list.push({ id: "mod-" + m.id, group: "Counsellor", title: `${i + 1}. ${m.title}`, summary: m.summary, n: Math.min(CFG.QUIZ_SIZE, m.bank.length), questions: () => shuffle(m.bank).slice(0, CFG.QUIZ_SIZE) }));
+    list.push({ id: "final", group: "Counsellor", title: "Final mix", summary: `${CFG.FINAL_SIZE} questions from every module.`, n: CFG.FINAL_SIZE, questions: () => shuffle(MODULES.flatMap((m) => m.bank)).slice(0, CFG.FINAL_SIZE) });
     return list;
   }
   function viewQuizzes() {
     const best = store.get("best", {});
-    const card = (z) => `<a class="mod" href="#/quiz/${z.id}"><span class="num">?</span><span class="body"><b>${esc(z.title)}</b><span>${esc(z.summary)}</span>
-      <small>${best[z.id] != null ? `<span class="${best[z.id] >= CFG.PASS_MARK ? "ok" : "no"}">Best on this device: ${best[z.id]}%</span>` : "Not taken yet"}</small></span></a>`;
+    const card = (z) => `<a class="mod" href="#/quiz/${z.id}"><span class="num q">${ic("check")}</span><span class="body"><b>${esc(z.title)}</b><span>${esc(z.summary)}</span>
+      <small>${z.n} questions · ${best[z.id] != null ? `<span class="${best[z.id] >= CFG.PASS_MARK ? "ok" : "no"}">best on this device ${best[z.id]}%</span>` : "not taken yet"}</small></span></a>`;
     const d = quizDefs();
     page("quizzes", `
-      <section class="hero small"><h1>Quizzes</h1><p>Pass mark ${CFG.PASS_MARK}%. Questions and options are shuffled every time. Each answer shows the right answer and why.</p></section>
-      ${CO ? "" : `<h2 class="sec">Admin (Senthil)</h2><div class="mods">${d.filter((z) => z.group === "Admin").map(card).join("")}</div>`}
-      <h2 class="sec">${GROUP}</h2><div class="mods">${d.filter((z) => z.group === GROUP).map(card).join("")}</div>`);
+      ${head("Quizzes", "Check what you know", `Pass mark ${CFG.PASS_MARK}%. Questions and options are shuffled every time. Each answer shows the right answer and why.`)}
+      ${CO ? "" : `<h2 class="sec">Admin</h2><div class="mods">${d.filter((z) => z.group === "Admin").map(card).join("")}</div>`}
+      <h2 class="sec">Counsellor</h2><div class="mods">${d.filter((z) => z.group === "Counsellor").map(card).join("")}</div>`);
   }
   function viewQuiz(id) {
     const z = quizDefs().find((x) => x.id === id);
@@ -323,10 +365,10 @@
     let i = 0, score = 0;
     const step = () => {
       if (i >= qs.length) return result();
-      page("quizzes", `<div class="quiz"><p class="crumb">${esc(z.title)} · Question ${i + 1} of ${qs.length} · Score ${score}</p>
-        <div class="bar"><span style="width:${(i / qs.length) * 100}%"></span></div><div class="card" id="qbox"></div>
-        <div class="pager"><a class="btn ghost" href="#/quizzes">Leave quiz</a><button class="btn" id="nx" disabled>Next →</button></div></div>`);
-      question(document.getElementById("qbox"), qs[i], { onDone: (ok) => { if (ok) score++; const n = document.getElementById("nx"); n.disabled = false; n.focus(); } });
+      page("quizzes", `<div class="quiz"><div class="qhead"><a href="#/quizzes" class="iconlink" aria-label="Leave quiz">${ic("back")}</a><span><small>${esc(z.title)}</small>Question ${i + 1} of ${qs.length}</span><span class="score">Score ${score}</span></div>
+        <div class="pprog"><span style="width:${(i / qs.length) * 100}%"></span></div><div class="card" id="qbox"></div>
+        <div class="pager"><a class="btn ghost" href="#/quizzes">Leave quiz</a><button class="btn" id="nx" disabled>Next ${ic("arrow")}</button></div></div>`);
+      question(document.getElementById("qbox"), qs[i], { onDone: (ok) => { if (ok) score++; const n = document.getElementById("nx"); n.disabled = false; n.focus({ preventScroll: true }); } });
       document.getElementById("nx").onclick = () => { i++; step(); };
     };
     const result = () => {
@@ -335,25 +377,26 @@
       if (id.startsWith("mod-")) { const p = store.get("train", {}); p[id.slice(4)] = pct; store.set("train", p); }
       const mi = MODULES.findIndex((m) => "mod-" + m.id === id);
       const nextMod = mi >= 0 && MODULES[mi + 1];
-      page("quizzes", `<div class="quiz result ${pass ? "pass" : "fail"}"><div class="big">${pct}%</div><h1>${pass ? "Passed!" : "Not yet"}</h1>
+      page("quizzes", `<div class="quiz result ${pass ? "pass" : "fail"}"><div class="pct">${pct}%</div><h1>${pass ? "Passed" : "Not yet"}</h1>
         <p>${score} of ${qs.length} correct. Pass mark ${CFG.PASS_MARK}%.</p>
-        <p>${pass ? "Well done." : "Go through the topic again, then retake the quiz."}</p>
+        <p class="muted">${pass ? "Well done." : "Go through the module again, then retake the quiz."}</p>
         <div class="pager center"><a class="btn ghost" href="#/quiz/${id}">Retake</a>
-        ${nextMod ? `<a class="btn" href="#/train/${nextMod.id}/0">Next module: ${esc(nextMod.title)} →</a>` : `<a class="btn" href="#/quizzes">All quizzes</a>`}</div></div>`);
+        ${nextMod ? `<a class="btn" href="#/train/${nextMod.id}/0">Next: ${esc(nextMod.title)} ${ic("arrow")}</a>` : `<a class="btn" href="#/quizzes">All quizzes</a>`}</div></div>`);
     };
     step();
   }
 
   /* ---------- global events ---------- */
   document.addEventListener("click", (e) => {
-    const t = e.target;
-    if (t.dataset && t.dataset.copy != null) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = "Copied ✓"; }
-    if (t.dataset && t.dataset.speed) { const v = t.closest("figure").querySelector("video"); v.playbackRate = +t.dataset.speed; }
-    if (t.dataset && t.dataset.act === "replay") { const v = t.closest("figure").querySelector("video"); v.currentTime = 0; v.play(); }
-    if (t.matches && t.matches("img[data-zoom]")) { const d = document.createElement("div"); d.className = "zoom"; d.innerHTML = `<img src="${t.src}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
+    const t = e.target.closest ? e.target.closest("[data-copy],[data-speed],[data-act],img[data-zoom]") : null;
+    if (!t) return;
+    if (t.dataset.copy != null) { navigator.clipboard && navigator.clipboard.writeText(t.dataset.copy); t.textContent = "Copied ✓"; }
+    if (t.dataset.speed) { const v = t.closest("figure").querySelector("video"); v.playbackRate = +t.dataset.speed; t.parentElement.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("on", b === t)); }
+    if (t.dataset.act === "replay") { const v = t.closest("figure").querySelector("video"); v.currentTime = 0; v.play(); }
+    if (t.matches("img[data-zoom]")) { const d = document.createElement("div"); d.className = "zoom"; d.innerHTML = `<img src="${t.src}" alt="">`; d.onclick = () => d.remove(); document.body.appendChild(d); }
   });
   document.addEventListener("keydown", (e) => {
-    if (!location.hash.startsWith("#/train/") || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (!location.hash.startsWith("#/train/") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const [, , mid, k] = location.hash.split("/");
     const m = MODULES.find((x) => x.id === mid); if (!m) return;
     if (e.key === "ArrowRight") { if (+k < m.lessons.length - 1) go(`#/train/${mid}/${+k + 1}`); else go(`#/quiz/mod-${mid}`); }
@@ -362,7 +405,7 @@
 
   function route() {
     const p = location.hash.replace(/^#\/?/, "").split("/");
-    if (CO && !["train", "quizzes", "quiz"].includes(p[0])) return viewTrainList();
+    if (CO && !["train", "quizzes", "quiz", "journey"].includes(p[0])) return viewTrainList();
     if (p[0] === "journey") return viewJourney();
     if (p[0] === "handbook") return viewHandbook(p[1], p[2]);
     if (p[0] === "train" && p[1]) return viewTrain(p[1], p[2]);
