@@ -48,7 +48,7 @@
       { st: "Application Fee Paid", t: "Record the fee", d: "Amount, paid on, and the receipt or transaction number.", to: "application/1" },
       { st: "Documents Submitted", t: "Documents in", d: "Move the status when the family's documents are received.", to: "application/2" },
       { st: "Admission Letter Released", t: "Admission letter", d: "The letter is saved with the application.", to: "application/2" },
-      { st: "Blocking Fee Paid", t: "Record the blocking fee", d: "Same payment dialog: amount, date, receipt.", to: "application/3" },
+      { st: "Blocking Fee Paid", t: "Record the admission blocking fee", d: "Same payment dialog: amount, date, receipt.", to: "application/3" },
       { st: "Enrolled", t: "Seat confirmed", d: "All payments listed on the Data tab with receipts.", to: "application/3" }
     ],
     short: ["New", "Call", "Call log", "Contacted", "Book visit", "Visit Done", "Fees + discount", "Start Application", "Payments", "Enrolled"]
@@ -81,7 +81,7 @@
       : [["journey", "Lead journey", "Journey"], ["handbook", "Admin handbook", "Handbook"], ["train", "Train a counsellor", "Train"], ["quizzes", "Quizzes"]]);
     app.innerHTML = `
       <header class="top"><div class="topin">
-        <a class="brand" href="${CO ? "#/train" : "#/"}"><span class="logo">G</span><span><b>Training Academy</b><small>${CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
+        <a class="brand" href="${CO ? "#/train" : "#/"}"><img class="logo" src="assets/img/favicon-64.png" alt="GEMS"><span><b>Training Academy</b><small>${CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
         <nav class="tabs">${tabs.map(([h, t, sh]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"${sh ? ` data-s="${sh}"` : ""}>${t}</a>`).join("")}</nav>
       </div></header>
       <main class="${cls || ""}">${inner}</main>`;
@@ -120,7 +120,7 @@
     page("journey", `
       ${head("Lead journey", "From first enquiry to Enrolled", "Watch the film once. It follows one test family on the real CRM, slowly, step by step. Then learn the steps below.")}
       <div class="jtop">${video("lead-journey", null, "?v=4")}</div>
-      <div class="jhead"><h2>The steps to remember</h2><a class="btn ghost sm" href="crm-flowchart.html" target="_blank" rel="noopener">${ic("print")} One-page version</a></div>
+      <div class="jhead"><h2>The steps to remember</h2></div>
       ${flowStrip()}
       <div class="lanes">${journeyLanes(false)}</div>
       ${journeyNotes()}
