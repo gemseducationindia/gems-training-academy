@@ -16,6 +16,8 @@
   const go = (h) => { location.hash = h; };
   /* counsellor.html: only the lead journey, counsellor training and its quizzes. */
   const CO = window.GTA_MODE === "counsellor";
+  /* reports-hub.html: only the Reports Hub tutorial. */
+  const RH = window.GTA_MODE === "reports";
 
   /* Simple line icons (24px grid, stroke = currentColor). */
   const ICON = {
@@ -77,11 +79,11 @@
 
   /* ---------- layout ---------- */
   function page(active, inner, cls) {
-    const tabs = (CO ? [["train", "Training"], ["journey", "Lead journey"], ["quizzes", "Quizzes"]]
+    const tabs = RH ? [["reports", "Reports Hub tutorial", "Tutorial"]] : (CO ? [["train", "Training"], ["journey", "Lead journey"], ["quizzes", "Quizzes"]]
       : [["journey", "Lead journey", "Journey"], ["handbook", "Admin handbook", "Handbook"], ["train", "Train a counsellor", "Train"], ["quizzes", "Quizzes"]]);
     app.innerHTML = `
       <header class="top"><div class="topin">
-        <a class="brand" href="${CO ? "#/train" : "#/"}"><img class="logo" src="assets/img/favicon-64.png" alt="GEMS"><span><b>Training Academy</b><small>${CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
+        <a class="brand" href="${RH ? "#/reports" : CO ? "#/train" : "#/"}"><img class="logo" src="assets/img/favicon-64.png" alt="GEMS"><span><b>Training Academy</b><small>${RH ? "Reports Hub" : CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
         <nav class="tabs">${tabs.map(([h, t, sh]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"${sh ? ` data-s="${sh}"` : ""}>${t}</a>`).join("")}</nav>
       </div></header>
       <main class="${cls || ""}">${inner}</main>`;
@@ -403,8 +405,38 @@
     if (e.key === "ArrowLeft" && +k > 0) go(`#/train/${mid}/${+k - 1}`);
   });
 
+  /* ---------- Reports Hub tutorial (reports-hub.html) ---------- */
+  const HUB_URL = "https://gemseducationindia.github.io/gems-report-hub/";
+  const RH_CH = [
+    { t: 13, n: "Getting started", how: ["Open the hub and sign in with your dashboard username and password. You stay signed in for 12 hours.", "You only see the reports your login is allowed to see: a school login sees its own campus, Corporate sees every campus.", "Click a tile: the report opens in a new tab, already signed in."] },
+    { t: 48, n: "Sales", how: ["Business: leads, walk-ins, new admissions vs target, billing before and after discount.", "Pick a period (Today, Last 7 days, This month, All time) and a campus, or All campuses by grade.", "Scroll for the sales funnel with conversion at every step. Print gives a clean copy for reviews.", "School teams: dials, connects, talk time and visits per counsellor. Pick one counsellor to see only them.", "Call audit: Coaching shows who needs help first. Hear call opens the summary, what the parent raised and the score. Parents' voice shows what families ask about."] },
+    { t: 131, n: "Marketing", how: ["Marketing audit: spend, leads, visits, applications, enrolments, cost per admission.", "Each campus has a table by channel: open Meta or Google to see every campaign.", "Filter by agency or campus at the top. Leads CSV downloads the leads.", "Week on week compares this week with the last.", "Marketing creatives: every ad with spend, clicks and leads. Ad gallery + sort by lowest cost per lead finds the winners. Google is one click away."] },
+    { t: 194, n: "CareDesk", how: ["Tickets raised, open now, first response time, resolved on time and parents' rating.", "The campus table compares schools as tickets per 100 students.", "See what parents write about and every open ticket, oldest first.", "Click a campus or a period at the top to narrow it down."] },
+    { t: 229, n: "Central team", how: ["Central desk tab: the team's calls, talk time and visits, plus the lead book (leads held, untouched).", "Central Team Manager: switch an agent off when on leave (no new CRM leads, no inbound calls), on when back.", "User Insights: what is going well, what needs attention, hours on the system each day.", "Auto dialler: calls back parents who didn't pick up, one at a time; pauses during any call."] },
+    { t: 279, n: "Corporate & admin", how: ["GEMS Pulse (right of the hub): ask in plain English, e.g. “How are we doing?”. Common questions answer instantly, others in about a minute. Read-only.", "Users (admins): add a person, choose what they see and their campuses, set a password. Live in about 2 minutes.", "Usage (admins): who was active this week, who never signed in, most opened reports. Click a name for their history."] },
+  ];
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+  function viewReports() {
+    page("reports", `
+      ${head("Reports Hub · 6 min film", "Reports Hub tutorial", "Every GEMS report in one place, with one sign-in. Watch the film, then use the steps below as a quick reference.")}
+      <figure class="media"><div class="vwrap"><video id="rhv" controls playsinline preload="metadata" poster="assets/video/reports-hub-tutorial.jpg?v=1" src="assets/video/reports-hub-tutorial.mp4?v=1">
+        <track kind="captions" srclang="en" label="English" src="assets/video/reports-hub-tutorial.vtt?v=1"></video></div>
+        <div class="vctl"><button class="chipbtn" data-speed="0.75">0.75×</button><button class="chipbtn" data-speed="1">1×</button><button class="chipbtn" data-speed="1.25">1.25×</button><button class="chipbtn" data-act="replay">Replay</button></div></figure>
+      <div class="rhch">${RH_CH.map((c, i) => `<button class="rhchip" data-seek="${c.t}"><span>${mmss(c.t)}</span>${i ? String(i).padStart(2, "0") + " · " : ""}${esc(c.n)}</button>`).join("")}</div>
+      <a class="jlink" href="${HUB_URL}" target="_blank" rel="noopener">${ic("arrow")}<span><b>Open the Reports Hub.</b> Sign in with your dashboard username and password.</span>${ic("arrow")}</a>
+      <div class="rhgrid">${RH_CH.map((c, i) => `<section class="card"><p class="kicker">${i ? "Part " + i : "Start here"} · <a href="#/reports" data-seek="${c.t}">watch from ${mmss(c.t)}</a></p><h2>${esc(c.n)}</h2>
+        <ul>${c.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}</div>
+      <p class="note">Screens in the film use made-up sample data.</p>`);
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest ? e.target.closest("[data-seek]") : null; if (!b) return;
+    e.preventDefault(); const v = document.getElementById("rhv"); if (!v) return;
+    const t = +b.dataset.seek, seek = () => { v.currentTime = t; v.play().catch(() => {}); }; if (v.readyState >= 1) seek(); else { v.addEventListener("loadedmetadata", seek, { once: true }); v.load(); } v.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+
   function route() {
     const p = location.hash.replace(/^#\/?/, "").split("/");
+    if (RH) return viewReports();
     if (CO && !["train", "quizzes", "quiz", "journey"].includes(p[0])) return viewTrainList();
     if (p[0] === "journey") return viewJourney();
     if (p[0] === "handbook") return viewHandbook(p[1], p[2]);
