@@ -299,3 +299,15 @@ main.wide{max-width:1320px}
 }
 @media print{.top,.vctl,.pager{display:none}body{background:#fff}}
 .jstrip{margin:0 0 16px}
+
+/* Reports Hub tutorial (reports-hub.html) */
+.rhch{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.rhchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.rhchip:hover{border-color:#c4c9d2}
+.rhchip span{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.rhgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:18px}
+.rhgrid h2{font-size:19px;margin:4px 0 8px}
+.rhgrid ul{margin:0;padding-left:18px;color:var(--ink2);font-size:15px;line-height:1.5}
+.rhgrid li{margin:4px 0}
+.rhgrid .kicker a{color:inherit}
+.note{color:var(--muted);font-size:13px;margin:18px 0 0}
