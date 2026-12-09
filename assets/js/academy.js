@@ -17,7 +17,9 @@
   /* counsellor.html: only the lead journey, counsellor training and its quizzes. */
   const CO = window.GTA_MODE === "counsellor";
   /* reports-hub.html: only the Reports Hub tutorial. */
-  const RH = window.GTA_MODE === "reports";
+  const RH = window.GTA_MODE === "reports" || window.GTA_MODE === "reports-school";
+  /* reports-hub-school.html: the same page, with the school leader film. */
+  const RS = window.GTA_MODE === "reports-school";
 
   /* Simple line icons (24px grid, stroke = currentColor). */
   const ICON = {
@@ -83,7 +85,7 @@
       : [["journey", "Lead journey", "Journey"], ["handbook", "Admin handbook", "Handbook"], ["train", "Train a counsellor", "Train"], ["quizzes", "Quizzes"]]);
     app.innerHTML = `
       <header class="top"><div class="topin">
-        <a class="brand" href="${RH ? "#/reports" : CO ? "#/train" : "#/"}"><img class="logo" src="assets/img/favicon-64.png" alt="GEMS"><span><b>Training Academy</b><small>${RH ? "Reports Hub" : CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
+        <a class="brand" href="${RH ? "#/reports" : CO ? "#/train" : "#/"}"><img class="logo" src="assets/img/favicon-64.png" alt="GEMS"><span><b>Training Academy</b><small>${RS ? "Reports Hub · School leaders" : RH ? "Reports Hub" : CO ? "Counsellor training" : "Exotel + Admissions CRM"}</small></span></a>
         <nav class="tabs">${tabs.map(([h, t, sh]) => `<a href="#/${h}" class="${active === h ? "on" : ""}"${sh ? ` data-s="${sh}"` : ""}>${t}</a>`).join("")}</nav>
       </div></header>
       <main class="${cls || ""}">${inner}</main>`;
@@ -415,16 +417,26 @@
     { t: 229, n: "Central team", how: ["Central desk tab: the team's calls, talk time and visits, plus the lead book (leads held, untouched).", "Central Team Manager: switch an agent off when on leave (no new CRM leads, no inbound calls), on when back.", "User Insights: what is going well, what needs attention, hours on the system each day.", "Auto dialler: calls back parents who didn't pick up, one at a time; pauses during any call."] },
     { t: 279, n: "Corporate & admin", how: ["GEMS Pulse (right of the hub): ask in plain English, e.g. “How are we doing?”. Common questions answer instantly, others in about a minute. Read-only.", "Users (admins): add a person, choose what they see and their campuses, set a password. Live in about 2 minutes.", "Usage (admins): who was active this week, who never signed in, most opened reports. Click a name for their history."] },
   ];
+  const RS_CH = [
+    { t: 14, n: "Getting started", how: ["Open the hub and sign in with your username and password. You stay signed in for 12 hours.", "Your home page shows your school only. Every report opens filtered to your campus.", "Click a tile: it opens in a new tab, already signed in.", "Campus fact files (Training and reference) has your fees and facilities for parent calls."] },
+    { t: 57, n: "Admissions", how: ["Business: leads, walk-ins, new admissions vs your target, billing before and after discount.", "Pick a period (This month shows the month so far). Tick Show by grade to see which grades are filling up.", "Scroll for the sales funnel with conversion at each step. Print gives a clean copy for reviews.", "School calling: dials, connects, talk time and visits per counsellor, plus the lead book (leads held, never called). Pick one counsellor to see only them.", "Call audit: Coaching shows who needs help first and the one skill to work on. Open a call for its summary and what the parent raised. Parents' voice and Week on week sit alongside."] },
+    { t: 158, n: "Marketing", how: ["Marketing audit: what was spent on ads for your school and what it brought in, with cost per admission.", "Open Meta to see every campaign with its cost per lead. Leads CSV downloads your school's leads.", "What leads are saying shows why leads were lost; Grades parents ask for shows demand by grade.", "Week on week shows 15 weeks of trend.", "Marketing creatives: every ad that ran for your school. Ad gallery shows the ads with cost and results."] },
+    { t: 207, n: "CareDesk", how: ["Tickets raised, open now, first response time, resolved on time and parents' rating.", "Tickets per week shows whether the load is rising or falling.", "Every open ticket, oldest first. Past its deadline shows in red."] },
+    { t: 236, n: "GEMS Pulse", how: ["Ask in plain English on the right of the hub, e.g. “How are we doing?” for a brief on your school.", "“Are we on track for target?” gives your weekly pace, what you need each week, and where you'll land.", "Common questions answer instantly. Pulse only reads data; it never changes the CRM."] },
+    { t: 271, n: "Weekly routine", how: ["Monday: check Business and ask Pulse if you're on track.", "Midweek: review calling and go through one coaching call with your team.", "Friday: clear any open CareDesk tickets."] },
+  ];
   const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
   function viewReports() {
+    const CHS = RS ? RS_CH : RH_CH, VID = RS ? "reports-hub-school-leaders" : "reports-hub-tutorial";
     page("reports", `
-      ${head("Reports Hub · 6 min film", "Reports Hub tutorial", "Every GEMS report in one place, with one sign-in. Watch the film, then use the steps below as a quick reference.")}
-      <figure class="media"><div class="vwrap"><video id="rhv" controls playsinline preload="metadata" poster="assets/video/reports-hub-tutorial.jpg?v=1" src="assets/video/reports-hub-tutorial.mp4?v=1">
-        <track kind="captions" srclang="en" label="English" src="assets/video/reports-hub-tutorial.vtt?v=1"></video></div>
+      ${RS ? head("Reports Hub · 5 min film", "Reports Hub for school leaders", "Your school's admissions, marketing and parent help desk, with one sign-in. Watch the film, then use the steps below as a quick reference.")
+        : head("Reports Hub · 6 min film", "Reports Hub tutorial", "Every GEMS report in one place, with one sign-in. Watch the film, then use the steps below as a quick reference.")}
+      <figure class="media"><div class="vwrap"><video id="rhv" controls playsinline preload="metadata" poster="assets/video/${VID}.jpg?v=1" src="assets/video/${VID}.mp4?v=1">
+        <track kind="captions" srclang="en" label="English" src="assets/video/${VID}.vtt?v=1"></video></div>
         <div class="vctl"><button class="chipbtn" data-speed="0.75">0.75×</button><button class="chipbtn" data-speed="1">1×</button><button class="chipbtn" data-speed="1.25">1.25×</button><button class="chipbtn" data-act="replay">Replay</button></div></figure>
-      <div class="rhch">${RH_CH.map((c, i) => `<button class="rhchip" data-seek="${c.t}"><span>${mmss(c.t)}</span>${i ? String(i).padStart(2, "0") + " · " : ""}${esc(c.n)}</button>`).join("")}</div>
+      <div class="rhch">${CHS.map((c, i) => `<button class="rhchip" data-seek="${c.t}"><span>${mmss(c.t)}</span>${i ? String(i).padStart(2, "0") + " · " : ""}${esc(c.n)}</button>`).join("")}</div>
       <a class="jlink" href="${HUB_URL}" target="_blank" rel="noopener">${ic("arrow")}<span><b>Open the Reports Hub.</b> Sign in with your dashboard username and password.</span>${ic("arrow")}</a>
-      <div class="rhgrid">${RH_CH.map((c, i) => `<section class="card"><p class="kicker">${i ? "Part " + i : "Start here"} · <a href="#/reports" data-seek="${c.t}">watch from ${mmss(c.t)}</a></p><h2>${esc(c.n)}</h2>
+      <div class="rhgrid">${CHS.map((c, i) => `<section class="card"><p class="kicker">${i === 0 ? "Start here" : RS && i === CHS.length - 1 ? "Wrap-up" : "Part " + i} · <a href="#/reports" data-seek="${c.t}">watch from ${mmss(c.t)}</a></p><h2>${esc(c.n)}</h2>
         <ul>${c.how.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("")}</div>
       <p class="note">Screens in the film use made-up sample data.</p>`);
   }
