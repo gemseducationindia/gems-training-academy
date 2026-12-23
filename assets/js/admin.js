@@ -486,7 +486,7 @@ window.GTA_ADMIN = {
       "<b>Phone Numbers</b> → <b>Add row</b> → their personal mobile (10 digits) → tick <b>Is Primary</b>.",
       "Click <b>Save</b>. The <b>Device</b> field now shows and starts as <b>Computer</b>: change it to <b>Phone</b> and <b>Save</b> again."
      ],
-     "warn": "Device must always be Phone. On Computer, the call tries to ring in the browser and the counsellor hears nothing."
+     "warn": "Device must be Phone. Only a counsellor who has been moved to VOIP gets Computer (see the topic Switch a counsellor to VOIP)."
     },
     {
      "id": "check",
@@ -500,6 +500,22 @@ window.GTA_ADMIN = {
       "<b>Exotel number changes</b> (spam swap): open their CRM Telephony Agent and update <b>Exotel Number</b>. Save."
      ],
      "tip": "Never delete a user who has worked on leads. Untick Enabled instead, so their history stays."
+    },
+    {
+     "id": "voip",
+     "title": "Switch a counsellor to VOIP (2 min)",
+     "intro": "With VOIP, calls ring on the counsellor's computer, in the browser, instead of their mobile. Two changes: one in Exotel, one in the CRM desk.",
+     "video": "exotel-voip",
+     "steps": [
+      "<b>Exotel (admin):</b> my.in.exotel.com → <b>Co-workers and Groups</b> → gear icon on the counsellor's card → <b>Device Type: SIP</b> → <b>OK</b>. Their availability switch stays ON.",
+      "<b>CRM desk:</b> search <b>CRM Telephony Agent</b> → open the counsellor → <b>Device: Computer</b> → <b>Save</b>. Leave the mobile and Exotel numbers as they are.",
+      "<b>Counsellor, own Exotel login:</b> Call Settings → <b>VOIP</b>. Check VOIP Calling is Active and Browser Calling is ON.",
+      "<b>First time only:</b> <b>Set Password</b> → type a VOIP password twice → <b>Change</b>.",
+      "Turn the <b>switch at the top</b> of the Exotel page ON and click <b>Allow</b> when the browser asks for the microphone.",
+      "Call from the CRM as usual. Use a headset. Keep the Exotel tab open and never refresh it during a call.",
+      "<b>Back to mobile:</b> Exotel gear icon → <b>Number</b> → OK, and CRM Telephony Agent → <b>Device: Phone</b> → Save."
+     ],
+     "warn": "Make one test call from the CRM after switching. If the call still rings the mobile, or nothing rings, switch both settings back and tell Dr Jay."
     }
    ]
   },
